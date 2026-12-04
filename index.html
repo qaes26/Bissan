@@ -311,27 +311,53 @@
 
     <script>
         // --- إعداد مشغل الأغنية (متوافق مع GitHub) ---
-        // تأكد من رفع ملف الأغنية باسم: آه يا حلو.mp3 في نفس المجلد مع index.html
-        const songAudio = new Audio(encodeURI('آه يا حلو.mp3'));
+        // ملف الأغنية موجود باسم song.mp3 في نفس المجلد مع index.html
+        const songAudio = new Audio('song.mp3');
         songAudio.loop = true;
         let isPlaying = false;
+
+        window.updateMusicUI = function() {
+            const playIcon = document.getElementById('music-play-icon');
+            const recordPlayer = document.getElementById('music-record-player');
+            
+            if (playIcon) {
+                if (isPlaying) {
+                    playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+                } else {
+                    playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+                }
+            }
+
+            if (recordPlayer) {
+                if (isPlaying) {
+                    recordPlayer.classList.add('animate-spin-slow');
+                } else {
+                    recordPlayer.classList.remove('animate-spin-slow');
+                }
+            }
+        };
 
         window.toggleMusic = function() {
             const statusMsg = document.getElementById('music-error-msg');
             if (isPlaying) {
                 songAudio.pause();
                 isPlaying = false;
+                updateMusicUI();
             } else {
-                songAudio.play().catch(e => {
-                    console.log("تعذر تشغيل الأغنية تلقائياً:", e);
+                songAudio.play().then(() => {
+                    isPlaying = true;
+                    if (statusMsg) statusMsg.classList.add('hidden');
+                    updateMusicUI();
+                }).catch(e => {
+                    console.log("تعذر تشغيل الأغنية:", e);
+                    isPlaying = false;
                     if (statusMsg) {
-                        statusMsg.innerText = "تأكد من وجود ملف 'آه يا حلو.mp3' في نفس المجلد مع index.html على GitHub.";
+                        statusMsg.innerText = "تأكد من وجود ملف 'song.mp3' في نفس المجلد مع index.html على GitHub.";
                         statusMsg.classList.remove('hidden');
                     }
+                    updateMusicUI();
                 });
-                isPlaying = true;
             }
-            updateMusicUI();
         };
         // --- محتوى التطبيقات (أبيات شعرية عربية في الغزل بـ بيسان) ---
         const appsData = {
@@ -574,4 +600,4 @@
         setInterval(createSparkles, 10000);
     </script>
 </body>
-</html>
+</html> 
